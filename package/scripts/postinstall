@@ -28,7 +28,10 @@ export HOME="${homebrew_directory}"
 
 # reset Git repository
 cd "${homebrew_directory}"
-rm -rf "${homebrew_directory}/.git/hooks" "${homebrew_directory}/.gitconfig"
+rm -rf "${homebrew_directory}/.git.previous" "${homebrew_directory}/.gitconfig"
+mv "${homebrew_directory}/.git" "${homebrew_directory}/.git.previous"
+mv "${homebrew_directory}/.git.pkg" "${homebrew_directory}/.git"
+rm -rf "${homebrew_directory}/.git.previous"
 git config --global --add safe.directory "${homebrew_directory}"
 git checkout --force -B stable
 git reset --hard "$(git tag --list --sort="-version:refname" | head -n1)"
@@ -40,11 +43,13 @@ if [[ $(uname -m) == "x86_64" ]]
 then
   if [[ -f "/usr/local/bin/brew" && -d "/usr/local/Homebrew" ]]
   then
-    cp -pRL "${homebrew_directory}/.git" "/usr/local/Homebrew/"
+    rm -rf "/usr/local/Homebrew/.git.previous" "/usr/local/Homebrew/.gitconfig"
+    mv "/usr/local/Homebrew/.git" "/usr/local/Homebrew/.git.previous"
+    mv "${homebrew_directory}/.git" "/usr/local/Homebrew/.git"
+    rm -rf "/usr/local/Homebrew/.git.previous"
     mv "${homebrew_directory}/cache_api" "/usr/local/Homebrew/"
 
     export HOME="/usr/local/Homebrew"
-    rm -rf "/usr/local/Homebrew/.git/hooks" "/usr/local/Homebrew/.gitconfig"
     git config --global --add safe.directory "/usr/local/Homebrew"
     git -C "/usr/local/Homebrew" checkout --force -B stable
     git -C "/usr/local/Homebrew" reset --hard
